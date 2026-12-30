@@ -79,8 +79,31 @@ class Game {
 
 - **Use the "and" test.** Describe the unit in one sentence. If you need "and", or a vague word like "manages" or "handles", it is probably several units.
 - **A unit is either glue or a leaf.** Glue creates children, connects them, and holds the minimum they share. Its children can be leaves, more glue, or a mix. Leaves do the actual work. Most units are glue, and connecting its children is glue's one job.
+- **The parent plugs it in.** A reusable unit owns how it works, not what it is connected to. It takes values and reports changes, and the parent connects those to a form, router, store, or event bus. Write that connection inline in the parent, even when several parents repeat it. Don't wrap it into a new unit like `ContactField`: that ties a general unit to one use, and the repeated lines are harmless. Test: could you use the unit somewhere without that library or context?
 - **One feature, one line.** In glue, each feature should appear as one line whose name says what it is. If you have to scan up and down to collect its pieces (a variable here, two elements there; in a class, a field, a method, and a line in `dispose()`), nothing marks them as one feature, and the next edit will miss one. Move them into a unit named after the feature. If no honest name fits, you grouped the wrong pieces.
 - **Count jobs, not lines.** A long leaf that does one thing is fine. Splitting it only creates pieces that depend on each other.
+
+```tsx
+// Bad: only works inside a React Hook Form form
+function ContactPicker({ name, control }: Props) {
+  const contacts = useContacts();
+  return (
+    <Controller name={name} control={control} render={({ field }) => (
+      <Select value={field.value} onChange={field.onChange} options={contacts} />
+    )} />
+  );
+}
+
+// Good: works anywhere, and each form connects it inline
+function ContactPicker({ value, onChange }: Props) {
+  const contacts = useContacts();
+  return <Select value={value} onChange={onChange} options={contacts} />;
+}
+
+<Controller name="contact" control={control} render={({ field }) => (
+  <ContactPicker value={field.value} onChange={field.onChange} />
+)} />
+```
 
 ### Clean up by growing deeper
 
