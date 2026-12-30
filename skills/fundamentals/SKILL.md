@@ -10,7 +10,7 @@ description: Universal code style and architecture rules, for any language or fr
 **Grow features as straight branches.** Each unit (component, driver, class, module) owns its state, logic, and effects, and depends only on what is inside it or above it. A **cross-link** is logic that ties one branch to another. Cross-links are fragile because the tree doesn't show them: move or remove one branch and another breaks.
 
 - **Align with the fundamental branches.** Find the few things the app is really made of (session, viewport, document) and grow each feature on the one it belongs to. A feature that needs many cross-links is in the wrong place, or the tree is missing a branch.
-- **Share at the fork.** When branches must share something, their nearest common parent holds the minimum they share, and nothing else.
+- **Share at the fork.** When branches must share something, their nearest common parent holds the minimum they share, and nothing else. Pass down the specific thing a child needs, never the parent itself. A child that holds its parent can reach every other branch through it.
 - **Keep the root almost empty.** The root is where every branch meets, so logic there can tie anything to anything. It should be mostly providers, drivers (units that run one concern and render nothing), and features.
 - **The tree is made of instances, not files.** A `Button` in the header and a `Button` in checkout are two separate leaves that share a definition, which is not a cross-link. One store imported by both is a single instance reached from two branches, which is.
 
@@ -240,6 +240,19 @@ function Trip({ from, to }: Props) {
   return <p><DateLabel date={from} /> to <DateLabel date={to} /></p>;
 }
 ```
+
+### Refactor from the root down
+
+Use this when asked to clean up an app or a whole branch. Start at the top, because a split there decides what the units below are.
+
+1. **Map the tree.** Write down the root, its branches, and the cross-links between them. Keep the list in a file and update it as you go.
+2. **Fix the current unit,** starting with the root, until it has one job and its children have no cross-links between them.
+3. **Go deeper only if the fix needs it.** Change just enough in the child, then come back and finish.
+4. **Then take its children one branch at a time,** and repeat down to the leaves. If a child shows that the split above it was wrong, go back up and fix that first.
+
+- **Take small steps that keep the app working.** Behavior stays the same, and the tests pass before the next step. Report bugs you find instead of fixing them along the way.
+- **Pause for review after each main branch.** A wrong split near the top affects everything below it.
+- **Stop when a unit is clean.** It passes the "and" test, and you can delete any of its branches without fixing another. Don't keep splitting after that.
 
 ## Contracts
 
